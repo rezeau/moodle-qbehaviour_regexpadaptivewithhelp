@@ -202,36 +202,37 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         $helptext = '';
         $addedletter = $this->get_added_letter($gradedstep);
         if ($addedletter) {
-            $helpmode = $this->question->usehint;
+            $helpmode = (int) $this->question->usehint;
             switch ($helpmode) {
-                case 1 : $helptext = get_string('addedletter', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                case 1:
+                    $helptext = get_string('addedletter', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                     break;
-                case 2 :
+                case 2:
                     $wholeword = preg_match('/^\s.*$/', $addedletter);
                     if ($wholeword) {
                         $addedletter = trim($addedletter);
-                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     } else {
                         $closest = rtrim($this->question->closest[0]);
                         $pattern = '/[^ ]*$/';
                         preg_match($pattern, $closest, $results);
                         $addedletter = $results[0];
-                        $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
-                case 3 :
+                case 3:
                     $pattern = '/((?<!\w)[\p{P}]|[\p{P}](?!\w))/';
                     $ispunctuation = preg_match($pattern, $addedletter);
                     if ($ispunctuation) {
-                        $helptext = get_string('addedpunctuation', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('addedpunctuation', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
 
                     $wholeword = preg_match('/^\s.*$/', $addedletter);
                     $isafterpunctuation = preg_match('/[\p{P}]/', $this->question->closest[1], $m, 0, -1);
                     if ($wholeword || $isafterpunctuation) {
-                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
                     $closest = rtrim($this->question->closest[0]);
@@ -239,7 +240,7 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
                     $pattern = '/[^ ]*$/';
                     preg_match($pattern, $closest, $results);
                     $addedletter = $results[0];
-                    $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                    $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                     break;
             }
             $output .= $helptext;
