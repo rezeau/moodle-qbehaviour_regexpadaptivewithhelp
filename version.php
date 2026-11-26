@@ -15,19 +15,20 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Version information for the calculated question type.
+ * Version information for the regexpadaptivewithhelp question behaviour.
  *
  * @package    qbehaviour_regexpadaptivewithhelp
  * @subpackage regexpadaptivewithhelp
- * @copyright  2011-2022 Joseph Rézeau
+ * @copyright  2011-2026 Joseph Rézeau
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qbehaviour_regexpadaptivewithhelp';
-$plugin->version  = 2024100800;
-$plugin->requires = 2016052300; // Moodle version.
-$plugin->release = '4.5';
-$plugin->maturity  = MATURITY_STABLE;
-
+$plugin->version  = 2026112600;
+// Requires Moodle 5.0. Sites on Moodle 4.x should keep release 4.5.
+$plugin->requires = 2025041400.00;
+$plugin->supported = [500, 503];
+$plugin->release = '5.3.0';
+$plugin->maturity = MATURITY_STABLE;

@@ -23,7 +23,7 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
-require_once(dirname(__FILE__) . '/../adaptive/behaviour.php');
+require_once(__DIR__ . '/../adaptive/behaviour.php');
 
 /**
  * Question behaviour for regexp question type (with help).
@@ -172,7 +172,7 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         $keep = $this->process_submit($pendingstep);
         if ($keep == question_attempt::KEEP && $pendingstep->get_state() != question_state::$invalid) {
             $prevtries = $this->qa->get_last_behaviour_var('_try', 0);
-            $prevhelps = $this->qa->get_last_behaviour_var('_help', 0);
+            $prevhelps = $this->qa->get_last_behaviour_var('_helps', 0);
             $prevbest = $this->qa->get_fraction();
             if (is_null($prevbest)) {
                 $prevbest = 0;
@@ -201,45 +201,46 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         $output = '';
         $helptext = '';
         $addedletter = $this->get_added_letter($gradedstep);
-        if ($addedletter) {
+        $closest = $this->question->closest ?? [];
+        if ($addedletter !== '' && $closest) {
             $helpmode = $this->question->usehint;
             switch ($helpmode) {
-                case 1 : $helptext = get_string('addedletter', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                case 1 : $helptext = get_string('addedletter', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                     break;
                 case 2 :
                     $wholeword = preg_match('/^\s.*$/', $addedletter);
                     if ($wholeword) {
                         $addedletter = trim($addedletter);
-                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     } else {
-                        $closest = rtrim($this->question->closest[0]);
+                        $closestanswer = rtrim($closest[0]);
                         $pattern = '/[^ ]*$/';
-                        preg_match($pattern, $closest, $results);
-                        $addedletter = $results[0];
-                        $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        preg_match($pattern, $closestanswer, $results);
+                        $addedletter = $results[0] ?? '';
+                        $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
                 case 3 :
                     $pattern = '/((?<!\w)[\p{P}]|[\p{P}](?!\w))/';
                     $ispunctuation = preg_match($pattern, $addedletter);
                     if ($ispunctuation) {
-                        $helptext = get_string('addedpunctuation', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('addedpunctuation', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
 
                     $wholeword = preg_match('/^\s.*$/', $addedletter);
-                    $isafterpunctuation = preg_match('/[\p{P}]/', $this->question->closest[1], $m, 0, -1);
+                    $isafterpunctuation = (string) $closest[1] !== '' && preg_match('/[\p{P}]/', $closest[1], $m, 0, -1);
                     if ($wholeword || $isafterpunctuation) {
-                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                        $helptext = get_string('addedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
-                    $closest = rtrim($this->question->closest[0]);
+                    $closestanswer = rtrim($closest[0]);
 
                     $pattern = '/[^ ]*$/';
-                    preg_match($pattern, $closest, $results);
-                    $addedletter = $results[0];
-                    $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', $addedletter);
+                    preg_match($pattern, $closestanswer, $results);
+                    $addedletter = $results[0] ?? '';
+                    $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                     break;
             }
             $output .= $helptext;
@@ -267,7 +268,7 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         $helppenalty = format_float($penalty, $dp);
         // If total of help penalties >= 1 then display total in red.
         if ($helppenalty >= 1) {
-            $helppenalty = '<span class="flagged-tag">' .$helppenalty . '<span>';
+            $helppenalty = '<span class="flagged-tag">' . $helppenalty . '</span>';
         }
         $output = '';
         $output .= get_string($penaltystring, 'qbehaviour_regexpadaptivewithhelp', $helppenalty).' ';
@@ -281,11 +282,12 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
      */
     public function get_added_letter($gradedstep) {
         $data = $gradedstep->get_qt_data();
-        $answer = $data['answer'];
-        $closest = $this->question->closest;
+        $answer = $data['answer'] ?? '';
+        // The closest answer is computed by the regexp question renderer before the behaviour feedback is displayed.
+        $closest = $this->question->closest ?? null;
         $addedletter = '';
-        if ($answer != $closest[0]) {
-            $addedletter = $closest[4];
+        if ($closest && $answer != $closest[0]) {
+            $addedletter = (string) $closest[4];
         }
         return $addedletter;
     }

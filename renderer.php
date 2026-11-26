@@ -19,14 +19,14 @@
  *
  * @package    qbehaviour_regexpadaptivewithhelp
  * @subpackage regexp
- * @copyright  2011 Tim Hunt & Joseph R�zeau
+ * @copyright  2011 Tim Hunt & Joseph Rézeau
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once(dirname(__FILE__) . '/../adaptive/renderer.php');
+require_once(__DIR__ . '/../adaptive/renderer.php');
 
 /**
  * Renderer for outputting parts of a question belonging to the legacy adaptive behaviour.
@@ -58,7 +58,7 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
      * Display the "Help" button.
      * @param question_attempt $qa a question attempt.
      * @param question_display_options $options controls what should and should not be displayed.
-     * @param text $helptext the help text.
+     * @param string $helptext the help text.
      */
     public function controls(question_attempt $qa, question_display_options $options, $helptext='') {
         // If student's answer is no longer improvable, then there's no point enabling the hint button.
@@ -85,7 +85,7 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
             if ($guesserrors == 11) {
                 $t = false;
             }
-            if (($response['answer'] > $closest[0]) && $t) {
+            if (isset($response['answer']) && ($response['answer'] > $closest[0]) && $t) {
                 $overflow = true;
             }
         }
