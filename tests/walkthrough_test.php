@@ -34,7 +34,6 @@ require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\qbehaviour_regexpadaptivewithhelp::class)]
 final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
-
     /**
      * Asking for help is recorded, counted, and the student's own text is never output as HTML.
      *
