@@ -19,14 +19,13 @@
  *
  * @package    qbehaviour_regexpadaptivewithhelp
  * @subpackage regexp
- * @copyright  2011 Tim Hunt & Joseph R�zeau
+ * @copyright  2011 Tim Hunt & Joseph Rézeau
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
 defined('MOODLE_INTERNAL') || die();
 
-require_once(dirname(__FILE__) . '/../adaptive/renderer.php');
+require_once(__DIR__ . '/../adaptive/renderer.php');
 
 /**
  * Renderer for outputting parts of a question belonging to the legacy adaptive behaviour.
@@ -58,12 +57,12 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
      * Display the "Help" button.
      * @param question_attempt $qa a question attempt.
      * @param question_display_options $options controls what should and should not be displayed.
-     * @param text $helptext the help text.
+     * @param string $helptext the help text.
      */
-    public function controls(question_attempt $qa, question_display_options $options, $helptext='') {
+    public function controls(question_attempt $qa, question_display_options $options, $helptext = '') {
         // If student's answer is no longer improvable, then there's no point enabling the hint button.
         $isimprovable = $qa->get_behaviour()->is_state_improvable($qa->get_state());
-        $output = $this->submit_button($qa, $options).'&nbsp;';
+        $output = $this->submit_button($qa, $options) . '&nbsp;';
         $helpmode = $qa->get_question()->usehint;
 
         // JR DEC 2020 Do not display the Help button if it has just been clicked for help!
@@ -73,7 +72,7 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
         $question = $qa->get_question(false);
         $closest = $question->closest;
 
-        if ($gradedstep && $gradedstep->has_behaviour_var('_helps') ) {
+        if ($gradedstep && $gradedstep->has_behaviour_var('_helps')) {
             $helprequested = true;
         }
 
@@ -85,7 +84,7 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
             if ($guesserrors == 11) {
                 $t = false;
             }
-            if (($response['answer'] > $closest[0]) && $t) {
+            if (isset($response['answer']) && ($response['answer'] > $closest[0]) && $t) {
                 $overflow = true;
             }
         }
@@ -126,12 +125,14 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
         // Try to find the last graded step.
         $gradedstep = $this->get_graded_step($qa);
         if ($gradedstep) {
-            if ($gradedstep->has_behaviour_var('_helps') ) {
+            if ($gradedstep->has_behaviour_var('_helps')) {
                 return $this->extra_help($qa, $options);
             }
         }
-        if (is_null($gradedstep) || $qa->get_max_mark() == 0 ||
-                $options->marks < question_display_options::MARK_AND_MAX) {
+        if (
+            is_null($gradedstep) || $qa->get_max_mark() == 0 ||
+            $options->marks < question_display_options::MARK_AND_MAX
+        ) {
             return '';
         }
 
@@ -140,19 +141,24 @@ class qbehaviour_regexpadaptivewithhelp_renderer extends qbehaviour_adaptive_ren
             $class = $qa->get_state()->get_feedback_class();
         } else {
             $class = question_state::graded_state_for_fraction(
-                    $gradedstep->get_behaviour_var('_rawfraction'))->get_feedback_class();
+                $gradedstep->get_behaviour_var('_rawfraction')
+            )->get_feedback_class();
         }
         $penalty = $qa->get_question()->penalty;
         $gradingdetails = '';
         if ($penalty != 0) {
             $gradingdetails = $this->render_adaptive_marks(
-                $qa->get_behaviour()->get_adaptive_marks(), $options);
+                $qa->get_behaviour()->get_adaptive_marks(),
+                $options
+            );
         }
         $output = '';
-        $output .= html_writer::tag('div', $gradingdetails,
-                ['class' => 'gradingdetails']);
+        $output .= html_writer::tag(
+            'div',
+            $gradingdetails,
+            ['class' => 'gradingdetails']
+        );
 
         return $output;
     }
-
 }

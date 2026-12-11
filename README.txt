@@ -1,4 +1,4 @@
-﻿-----------------------------------------------------------
+-----------------------------------------------------------
 regexpadaptivewithhelp QUESTION BEHAVIOUR plugin for Moodle
 by Joseph Rézeau (with help from Tim Hunt)
 -----------------------------------------------------------
@@ -32,3 +32,13 @@ This plugin is one of the 2 question behaviours to be used exclusively with the 
 They enable you to take advantage of the *Help* feature, which allows the student to "buy" a letter.
 
 Online Documentation at http://docs.moodle.org/25/en/Regular_Expression_Short-Answer_question_type.
+
+-----------------------------------------------------------
+CHANGES
+5.3.0 (2026112600) for Moodle 5.0 - 5.3
+- Requires Moodle 5.0 or later; sites on Moodle 4.x should keep release 4.5.
+- Must be installed together with qtype_regexp 5.3.0 and the matching version of the other regexp behaviour.
+- Text added by a hint ("Added letter / word / punctuation", "Completed word") is now escaped.
+- The number of help requests is now counted correctly (_helps was always 1).
+- Fixed an unclosed <span> in the penalty display and PHP warnings when no answer was submitted.
+- Added PHPUnit walkthrough tests and a GitHub Actions CI workflow.

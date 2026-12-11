@@ -35,4 +35,3 @@ $string['pluginname'] = 'RegExp Adaptive mode with Help';
 $string['privacy:metadata'] = 'The RegExp Adaptive mode with Help question behaviour plugin does not store any personal data.';
 $string['submittedwithhelp'] = 'Submit (with a request for help): {$a}';
 $string['totalpenalties'] = 'Total penalties so far: <strong>{$a}</strong>.';
-
