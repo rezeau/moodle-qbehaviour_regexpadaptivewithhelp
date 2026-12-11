@@ -108,11 +108,11 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         }
 
         // Added 'helpme' condition so question attempt would not be DISCARDED when student asks for help.
-        if ($this->question->is_same_response($response, $prevresponse) && !$pendingstep->has_behaviour_var('helpme') ) {
+        if ($this->question->is_same_response($response, $prevresponse) && !$pendingstep->has_behaviour_var('helpme')) {
             return question_attempt::DISCARD;
         }
 
-        list($fraction, $state) = $this->question->grade_response($response);
+        [$fraction, $state] = $this->question->grade_response($response);
 
         $pendingstep->set_fraction(max($prevbest, $this->adjusted_fraction($fraction, $prevtries)));
         if ($prevstep->get_state() == question_state::$complete) {
@@ -146,8 +146,11 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
      * @param question_attempt_step $step
      */
     public function summarise_helpme(question_attempt_step $step) {
-        return get_string('submittedwithhelp', 'qbehaviour_regexpadaptivewithhelp',
-                $this->question->summarise_response_withhelp($step->get_qt_data()));
+        return get_string(
+            'submittedwithhelp',
+            'qbehaviour_regexpadaptivewithhelp',
+            $this->question->summarise_response_withhelp($step->get_qt_data())
+        );
     }
 
     /**
@@ -205,9 +208,10 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         if ($addedletter !== '' && $closest) {
             $helpmode = $this->question->usehint;
             switch ($helpmode) {
-                case 1 : $helptext = get_string('addedletter', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
+                case 1:
+                    $helptext = get_string('addedletter', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                     break;
-                case 2 :
+                case 2:
                     $wholeword = preg_match('/^\s.*$/', $addedletter);
                     if ($wholeword) {
                         $addedletter = trim($addedletter);
@@ -221,7 +225,7 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
                         $helptext = get_string('completedword', 'qbehaviour_regexpadaptivewithhelp', s($addedletter));
                         break;
                     }
-                case 3 :
+                case 3:
                     $pattern = '/((?<!\w)[\p{P}]|[\p{P}](?!\w))/';
                     $ispunctuation = preg_match($pattern, $addedletter);
                     if ($ispunctuation) {
@@ -252,7 +256,7 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
             $totalpenalties = '';
             $helppenalty = $this->get_help_penalty($penalty, $dp, 'helppenalty');
             $totalpenalties = $this->get_help_penalty($nbtries * $penalty, $dp, 'totalpenalties');
-            $output .= $helppenalty. $totalpenalties;
+            $output .= $helppenalty . $totalpenalties;
         }
         return $output;
     }
@@ -271,7 +275,7 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
             $helppenalty = '<span class="flagged-tag">' . $helppenalty . '</span>';
         }
         $output = '';
-        $output .= get_string($penaltystring, 'qbehaviour_regexpadaptivewithhelp', $helppenalty).' ';
+        $output .= get_string($penaltystring, 'qbehaviour_regexpadaptivewithhelp', $helppenalty) . ' ';
         return $output;
     }
 
@@ -291,5 +295,4 @@ class qbehaviour_regexpadaptivewithhelp extends qbehaviour_adaptive {
         }
         return $addedletter;
     }
-
 }
